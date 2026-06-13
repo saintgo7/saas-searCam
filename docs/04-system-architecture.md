@@ -84,6 +84,40 @@ SearCam은 **Clean Architecture + MVVM** 패턴을 채택한다.
 
 ## 3. 모듈 간 의존성 그래프
 
+### 3.0 Mermaid 다이어그램 (정형 표기)
+
+```mermaid
+flowchart TD
+    APP[":app"]
+    APP --> FS[":feature-scan"]
+    APP --> FR[":feature-report"]
+    APP --> FST[":feature-settings"]
+
+    FS --> DOM[":domain"]
+    FR --> DOM
+    FST --> DOM
+
+    DOM -.->|interface only| DATA[":data"]
+
+    DATA --> SEN[":sensor"]
+    DATA --> ANA[":analysis"]
+    DATA --> LDB[":local-db"]
+
+    style APP fill:#fef3c7,stroke:#d97706
+    style DOM fill:#dbeafe,stroke:#2563eb
+    style DATA fill:#dcfce7,stroke:#16a34a
+    style SEN fill:#fce7f3,stroke:#db2777
+    style ANA fill:#fce7f3,stroke:#db2777
+    style LDB fill:#fce7f3,stroke:#db2777
+```
+
+**핵심 규칙**:
+- 의존 방향은 단방향 (상위 → 하위)
+- `:domain`은 `:data`의 **인터페이스만** 의존 (DIP)
+- 같은 레이어 모듈끼리는 의존하지 않음
+
+### 3.1 ASCII 상세 (가독성용)
+
 ```
                     ┌─────────┐
                     │  :app   │
