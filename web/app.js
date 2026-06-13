@@ -158,8 +158,10 @@ function showReportFromAndroid(report) {
 }
 
 // ── Risk scoring (mirrors CalculateRiskUseCase.kt) ──────────────────────────
-const WEIGHTS = { wifi: 0.50, lens: 0.20, magnetic: 0.15 };
-const WEIGHTS_NO_WIFI = { wifi: 0.00, lens: 0.45, magnetic: 0.25 };
+// 웹 시뮬레이션의 lens 레이어는 Kotlin의 LENS(역반사)+IR 두 레이어를 합친 것이므로
+// 가중치도 합산값을 쓴다. with-wifi: 0.20+0.15=0.35, no-wifi: 0.45+0.30=0.75 (각 합 1.0).
+const WEIGHTS = { wifi: 0.50, lens: 0.35, magnetic: 0.15 };
+const WEIGHTS_NO_WIFI = { wifi: 0.00, lens: 0.75, magnetic: 0.25 };
 const CORRECTION = [1.0, 0.7, 1.2, 1.5];
 
 const RISK_LEVELS = [
