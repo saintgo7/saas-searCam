@@ -3,6 +3,17 @@
 // ── Real API integration ─────────────────────────────────────────────────────
 const API_BASE = '';   // same origin — nginx proxies /api/ → Node.js
 
+// 서버/네트워크 스캔에서 온 문자열을 innerHTML에 넣기 전 HTML 이스케이프 (XSS 방지).
+// devices[].ip/vendor/hostname/mac, layer.labelKo 등은 mDNS/SSDP 등 외부 입력에서 유래한다.
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 let sseSource = null;
 
 /**
@@ -113,18 +124,19 @@ function showReportFromAndroid(report) {
     const color = layerColors[type] ?? '#9AA0A6';
     const icon  = layerIcons[type]  ?? '●';
     const contribution = Math.round((layer.weight ?? 0) * (layer.score ?? 0));
+    const layerScore = Number(layer.score) || 0;
     const row = document.createElement('div');
     row.className = 'result-layer-row';
     row.innerHTML = `
       <div class="result-layer-icon">${icon}</div>
       <div class="result-layer-info">
-        <div class="result-layer-name">${layer.labelKo ?? type}</div>
-        <div class="result-layer-note">가중 기여: +${contribution}점 (${layer.status ?? '—'})</div>
+        <div class="result-layer-name">${escapeHtml(layer.labelKo ?? type)}</div>
+        <div class="result-layer-note">가중 기여: +${contribution}점 (${escapeHtml(layer.status ?? '—')})</div>
       </div>
-      <div class="result-layer-score" style="color:${color}">${layer.score ?? 0}</div>
+      <div class="result-layer-score" style="color:${color}">${layerScore}</div>
       <div class="result-layer-bar-wrap">
         <div class="result-layer-bar">
-          <div class="result-layer-bar-fill" style="width:${layer.score ?? 0}%;background:${color}"></div>
+          <div class="result-layer-bar-fill" style="width:${layerScore}%;background:${color}"></div>
         </div>
       </div>`;
     layersEl.appendChild(row);
@@ -144,8 +156,8 @@ function showReportFromAndroid(report) {
       row.innerHTML = `
         <div class="device-icon">${icon}</div>
         <div class="device-info">
-          <div class="device-ip">${d.ip}</div>
-          <div class="device-vendor">${d.vendor ?? d.hostname ?? d.mac ?? '알 수 없음'}</div>
+          <div class="device-ip">${escapeHtml(d.ip)}</div>
+          <div class="device-vendor">${escapeHtml(d.vendor ?? d.hostname ?? d.mac ?? '알 수 없음')}</div>
         </div>
         <div class="device-risk ${riskClass}">${riskLabel}</div>`;
       devicesEl.appendChild(row);
