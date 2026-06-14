@@ -19,8 +19,14 @@ app.use(express.json({ limit: '2mb' }));
 app.post('/api/report', (req, res) => {
   const report = req.body;
 
-  if (!report || !report.id) {
-    return res.status(400).json({ error: 'Invalid report: missing id' });
+  // 객체(배열·원시값 제외) + id(문자열/숫자) 형태만 허용 — 비정상 페이로드 차단
+  if (
+    !report ||
+    typeof report !== 'object' ||
+    Array.isArray(report) ||
+    (typeof report.id !== 'string' && typeof report.id !== 'number')
+  ) {
+    return res.status(400).json({ error: 'Invalid report: missing or invalid id' });
   }
 
   report.receivedAt = Date.now();
