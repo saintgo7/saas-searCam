@@ -36,11 +36,11 @@
 3. **계측 테스트(androidTest) 부재**: `app/src/androidTest`에 Compose UI/계측 테스트가 없다. 핵심 화면 스모크 테스트 추가 권장.
 4. **영문 서적 원고 미작성**: `docs/book/chapters-en/`는 비어 있고 `metadata-en.yaml`만 존재한다(최근 커밋 `4691fad`가 한영 병렬 인프라만 추가). 영문 29챕터 작성이 남았다.
 5. **실기기 검증 데이터 부재**: README의 탐지 정확도(70~75%, 오탐 5~10%)는 설계 목표치이며 실측 근거 문서는 확인되지 않았다(미검증). 실기기 필드 테스트 결과 수집·문서화 필요.
-6. **`docs/27` 중복 의심**: `docs/27-domain-knowledge.md`(미추적)와 `docs/27-oui-database.md`(추적됨)가 같은 번호를 쓴다. 번호 재정렬 또는 의도 확인 필요(이번 스윕에서 변경하지 않고 기록만 함).
+6. ~~**`docs/27` 중복**: `27-domain-knowledge.md`와 `27-oui-database.md`가 같은 번호를 썼다.~~ **2026-08-02 해결** — 최초 커밋에 있던 `27-oui-database.md`가 27번을 유지하고, 나중에 추가된 쪽을 `docs/29-domain-knowledge.md`로 옮겼다. 참조 3건(README·STATUS·계획서 검증기록) 동시 갱신.
 
 ## 이번 스윕에서 한 일
 
-- 사전 WIP 5건을 `claude/sweep-2026-06-13` 브랜치에 체크포인트로 보존: 수정된 `docs/04-system-architecture.md`(Mermaid 의존성 다이어그램 추가), 미추적 `docs/27-domain-knowledge.md`, `.argos/`, `.claude/`, `README.md`. 코드 변경 없음(빌드 실행 불가로 안전한 코드 수정 대상 없음).
+- 사전 WIP 5건을 `claude/sweep-2026-06-13` 브랜치에 체크포인트로 보존: 수정된 `docs/04-system-architecture.md`(Mermaid 의존성 다이어그램 추가), 미추적 `docs/29-domain-knowledge.md`, `.argos/`, `.claude/`, `README.md`. 코드 변경 없음(빌드 실행 불가로 안전한 코드 수정 대상 없음).
 - 이 STATUS.md 신규 작성.
 
 ---
@@ -61,7 +61,7 @@ A book is already substantially written (`docs/book/`, 29 Korean chapters + appe
 
 - **Title (draft):** "SearCam: A Smartphone-Only Multi-Layer Cross-Validation Approach to Hidden-Camera Screening"
 - **1. Introduction / Problem** — material in `docs/01-PRD.md`, `docs/10-user-research.md`, `docs/book/chapters/ch01-problem-discovery.md`.
-- **2. Threat Model & Domain** — `docs/27-domain-knowledge.md`, `docs/27-oui-database.md` (camera-vendor OUI matching).
+- **2. Threat Model & Domain** — `docs/29-domain-knowledge.md`, `docs/27-oui-database.md` (camera-vendor OUI matching).
 - **3. Method (3-layer cross-validation)** — `RiskCalculator`/`CrossValidatorImpl` source + `docs/04-system-architecture.md`, `docs/05-data-flow.md`. Scoring rubric is concrete (MAC +40, RTSP/554 +30, ONVIF/3702 +20, HTTP +15, hostname keyword +15, mDNS _rtsp +25; cap 100; camera threshold 40) and already test-encoded.
 - **4. Implementation** — Clean Architecture + Hilt + Room + CameraX + Compose; `docs/02-TRD.md`, `docs/03-TDD.md`.
 - **5. Evaluation** — **gap**: only unit tests exist (logic verification). Detection-rate/false-positive claims (70–75% / 5–10%) are design targets with no field-test evidence found. A credible paper requires a real-device study; until then these must be labeled as targets, not results (§11 paper-integrity).

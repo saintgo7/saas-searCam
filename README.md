@@ -176,4 +176,4 @@ MIT — 자세한 내용은 LICENSE 파일 참조.
 - Wi-Fi 네트워크 기기 식별 (OUI 매칭) 표준
 - OWASP MASVS (Mobile Application Security Verification Standard)
 
-상세 인용은 `docs/27-domain-knowledge.md` 참조.
+상세 인용은 `docs/29-domain-knowledge.md` 참조.
