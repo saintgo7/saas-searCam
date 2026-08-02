@@ -14,9 +14,22 @@ P1 프로덕션 안전 점검(2026-07-02) 결과에 **2026-08-02 후속 처리**
 
 > 걸림돌이었던 것: `docker compose` 가 `error getting credentials` 로 무한 대기했다. macOS credential helper(`credsStore: desktop`) 문제이며, `DOCKER_CONFIG` 를 임시 디렉터리로 돌리고 `DOCKER_HOST=unix://$HOME/.docker/run/docker.sock` 를 지정해 우회했다. (`cli-plugins` 심볼릭 링크를 함께 걸어야 `docker compose` 하위명령이 인식된다.)
 
-## P2 — 실제 테스트 1회 검증 (**미완 — 환경 차단**)
+## ~~P2 — 실제 테스트 1회 검증~~ → **2026-08-02 해결 (90/90 통과)**
 
-**테스트는 여전히 0회 실행이다.** 2026-08-02 시도에서 컨테이너 빌드까지는 성공했으나 리소스 처리 단계에서 멈췄다.
+```
+./gradlew testDebugUnitTest
+→ BUILD SUCCESSFUL in 3m 24s   (90 tests, 0 failures, 0 errors, 0 skipped, 1.02s)
+   PortScanner 23 / NoiseFilter 17 / RiskCalculator 15 /
+   CalculateRiskUseCase 12 / RunQuickScanUseCase 12 / CrossValidatorImpl 11
+```
+
+호스트 macOS(arm64) + JDK 17(Temurin) + AGP 8.2 조합이다. **Android SDK는 이미 설치돼 있었다** — 이전 점검이 `~/Library/Android/sdk` 만 보고 "미설치"로 판단했으나 실제로는 brew cask로 `/opt/homebrew/share/android-commandlinetools` 에 build-tools 34.0.0 · platforms;android-34 가 전부 들어 있었다. `local.properties` 에 `sdk.dir` 만 지정하면 된다(이 파일은 `.gitignore` 대상).
+
+**남은 것 — 커버리지 0건(JaCoCo 미설정), CI 0건, `androidTest` 0건, 컨테이너 재현 빌드 실패.** 즉 현재 통과 기록은 **개발자 호스트 1대에서만 재현**된 것이다.
+
+### 컨테이너 경로가 막힌 이유 (재현성 확보 시 다시 볼 것)
+
+2026-08-02 시도에서 이미지 빌드까지는 성공했으나 리소스 처리 단계에서 멈췄다.
 
 ```
 AAPT2 aapt2-8.2.2-10154469-linux Daemon #0: Unexpected error output:
@@ -26,16 +39,9 @@ AAPT2 aapt2-8.2.2-10154469-linux Daemon #0: Unexpected error output:
 
 원인은 코드가 아니라 아키텍처다. **Google은 Linux arm64용 Android build-tools(`aapt2`·`d8`)를 배포하지 않는다.** 따라서 arm64 Mac에서 Linux 컨테이너로 Android를 빌드하려면 x86-64 에뮬레이션이 필요한데, Docker Desktop의 Rosetta 경로가 `aapt2` 실행에 실패한다.
 
-선택 가능한 경로는 둘이다.
+원인은 코드가 아니라 아키텍처다. 남은 선택지는 하나다 — Docker Desktop 설정에서 **"Use Rosetta for x86/amd64 emulation"을 해제하고 재시작**해 QEMU로 폴백시키는 것(GUI 설정이라 사람이 직접 해야 하고, 빌드가 매우 느려진다). 유닛 테스트만 필요하면 호스트 경로로 충분하므로, 컨테이너는 **CI 재현성이 필요해질 때** 다시 보면 된다. CI를 GitHub Actions(x86-64 러너)로 돌리면 이 문제 자체가 발생하지 않는다.
 
-| 경로 | 방법 | 성격 |
-|---|---|---|
-| **호스트 SDK 설치**(권장) | `brew install --cask android-commandlinetools` → `sdkmanager "platforms;android-34" "build-tools;34.0.0"` → `./gradlew testDebugUnitTest` | macOS용 build-tools는 **arm64 네이티브**라 에뮬레이션이 없다. 약 1.5GB |
-| Rosetta 비활성 | Docker Desktop 설정에서 "Use Rosetta for x86/amd64 emulation" 해제 후 재시작(QEMU 폴백) | GUI 설정 변경 + 재시작 필요. 빌드가 매우 느려진다 |
-
-테스트↔소스 클래스 매칭은 정적으로 100% 확인돼 있다(RunQuickScanUseCase, CalculateRiskUseCase, CrossValidatorImpl, NoiseFilter, RiskCalculator, PortScanner). 실행 결과만 없다.
-
-> **계획서 정합성** — 기술개발계획서는 "테스트 90건 **작성 완료**, 실행 기록 0건"으로 정직하게 기재돼 있고, 컨테이너 빌드 1회 성공·테스트 리포트를 마일스톤 M1-1로 편성해 두었다. **실측이 생기면 계획서 §3(01) 및 검증기록 §3의 "현재=미측정" 표기와 예상 질의 Q11 답변을 함께 고쳐야 한다.**
+> **계획서 정합성 — 2026-08-02 반영 완료.** 실측에 맞춰 마스터본·압축본 15개소와 `99-검증기록.md` 의 §3-3·§5·예상 질의 **Q11 답변**을 함께 고쳤다. 과장을 막기 위해 전부 "호스트 1회 실행·전건 통과"로 한정하고, 커버리지·CI·컨테이너 재현 빌드가 여전히 0임을 같은 문장에 붙였다.
 
 ## P3 — 테스트/데이터 공백 (미완)
 

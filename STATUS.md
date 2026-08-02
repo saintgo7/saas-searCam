@@ -17,11 +17,19 @@
 
 ## 작동하는 것 vs 작동하지 않는 것 (이번 환경 기준)
 
-### 빌드/테스트를 이 환경에서 실행하지 못함 (na/skip)
+### ~~빌드/테스트를 이 환경에서 실행하지 못함~~ → **2026-08-02 실행 완료 (90/90 통과)**
 
-- **근거**: 이 호스트(macOS)에 (1) Android SDK 없음(`ANDROID_HOME` 미설정, `~/Library/Android/sdk` 부재, `local.properties` 부재), (2) `gradle` 미설치, (3) **Gradle wrapper 미완성** — `gradle/wrapper/gradle-wrapper.properties`만 있고 `gradle-wrapper.jar`, `gradlew`, `gradlew.bat`가 git에 없음.
-- 따라서 README의 `./gradlew assembleDebug` / `./gradlew test`는 이 환경에서 그대로 실행되지 않는다. 실행하려면 Android SDK + gradle 다운로드(수백 MB)가 필요하며, 이는 스윕 시간 제약(120초) 및 "무거운 설치 금지" 규칙을 벗어나므로 의도적으로 건너뛰었다.
-- **정상 빌드 경로(설계상)**: `docker/`의 컨테이너가 이 공백을 메우도록 설계되어 있다. `docker/entrypoint.sh`는 `gradlew`가 없으면 컨테이너 안에서 `gradle wrapper`로 생성한 뒤 `./gradlew testDebugUnitTest`를 실행한다. 즉 정식 실행 명령은 `docker compose run --rm build test`이다(이번 환경 미검증 — Docker 이미지 빌드 시 Android SDK 다운로드 필요).
+당시 근거였던 세 가지(Android SDK 없음 / `gradle` 미설치 / Gradle wrapper 미완성) 중 앞의 둘은 **관측이 부정확했다.** SDK는 `~/Library/Android/sdk` 가 아니라 **`/opt/homebrew/share/android-commandlinetools`(brew cask)** 에 이미 있었고, build-tools 34.0.0 · platforms;android-34 · platform-tools가 전부 설치돼 있었다. wrapper는 2026-08-02에 생성·커밋했다.
+
+```
+./gradlew testDebugUnitTest   # local.properties 에 sdk.dir 지정, JAVA_HOME=temurin-17
+→ BUILD SUCCESSFUL in 3m 24s   (90 tests, 0 failures, 0 errors, 0 skipped, 1.02s)
+   PortScanner 23 / NoiseFilter 17 / RiskCalculator 15 /
+   CalculateRiskUseCase 12 / RunQuickScanUseCase 12 / CrossValidatorImpl 11
+```
+
+- **여전히 0인 것**: 커버리지 측정(JaCoCo 미설정), CI 워크플로, `androidTest`, 실기기 필드 검증.
+- **컨테이너 경로는 실패한다**: `docker compose run --rm build test` 는 이미지 빌드까지 성공하지만 `processDebugResources` 에서 `aapt2` 가 죽는다(`rosetta error: failed to open elf`). Google이 **Linux arm64용 Android build-tools를 배포하지 않아** arm64 Mac에서는 x86-64 에뮬레이션이 필요한데 Rosetta 경로가 실패하기 때문이다. 따라서 현재 통과 기록은 **호스트 1대에서만 재현된 것**이며 제3자 재현성은 미확보다.
 
 ### 정적으로 확인된 것 (실행 없이 검증)
 
