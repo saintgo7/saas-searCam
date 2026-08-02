@@ -17,6 +17,16 @@
 |------|-----|
 | Production | https://cam.abada.co.kr |
 
+### 중계 서버 환경변수 (`server/`)
+
+| 변수 | 필수 | 설명 |
+|------|------|------|
+| `SEARCAM_REPORT_TOKEN` | ✅ | `POST /api/report` 공유 토큰. **미설정 시 리포트 수신 거부(503)** |
+| `SEARCAM_ALLOWED_ORIGINS` | — | CORS 허용 Origin 목록(쉼표 구분). 미설정 시 교차 출처 전면 차단 |
+| `SEARCAM_REPORT_RATE_LIMIT` | — | 리포트 수신 분당 허용 횟수 (기본 30) |
+
+Android 앱은 같은 토큰을 `searcam.reportToken` gradle 속성 또는 `SEARCAM_REPORT_TOKEN` 환경변수로 빌드 시 주입한다.
+
 ---
 
 ## 빠른 시작

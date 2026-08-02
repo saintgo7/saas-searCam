@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// 리포트 업로드 공유 토큰 — gradle.properties·-P 또는 SEARCAM_REPORT_TOKEN 환경변수로 주입한다.
+// 값 자체는 저장소에 커밋하지 않는다. 미주입 시 빈 값이며 서버가 401로 거부한다.
+val reportApiToken: String = providers.gradleProperty("searcam.reportToken")
+    .orElse(providers.environmentVariable("SEARCAM_REPORT_TOKEN"))
+    .getOrElse("")
+
 android {
     namespace = "com.searcam"
     compileSdk = 34
@@ -15,6 +21,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+
+        buildConfigField("String", "REPORT_API_TOKEN", "\"$reportApiToken\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

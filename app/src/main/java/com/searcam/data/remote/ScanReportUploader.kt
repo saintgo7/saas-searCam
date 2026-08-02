@@ -17,6 +17,9 @@ import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
 
+// 서버 인증 헤더 (server/index.js와 이름이 일치해야 한다)
+private const val TOKEN_HEADER = "X-SearCam-Token"
+
 /**
  * ScanReport를 cam.abada.co.kr API 서버로 업로드한다.
  *
@@ -25,10 +28,12 @@ import javax.inject.Singleton
  *
  * - 실패해도 앱 정상 동작에 영향 없음 (fire-and-forget)
  * - 타임아웃 10초 (네트워크 불안정 대비)
+ * - 서버는 공유 토큰 헤더가 없는 업로드를 거부한다
  */
 @Singleton
 class ScanReportUploader @Inject constructor(
     @Named("reportApiUrl") private val apiUrl: String,
+    @Named("reportApiToken") private val apiToken: String,
 ) {
 
     private val client = OkHttpClient.Builder()
@@ -53,6 +58,7 @@ class ScanReportUploader @Inject constructor(
             val body = json.toRequestBody(jsonMediaType)
             val request = Request.Builder()
                 .url("$apiUrl/api/report")
+                .header(TOKEN_HEADER, apiToken)
                 .post(body)
                 .build()
 

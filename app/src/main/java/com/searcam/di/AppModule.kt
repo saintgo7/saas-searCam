@@ -2,6 +2,7 @@ package com.searcam.di
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.searcam.BuildConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -59,6 +60,15 @@ object AppModule {
     @Provides
     @Named("reportApiUrl")
     fun provideReportApiUrl(): String = REPORT_API_URL
+
+    /**
+     * 스캔 결과 업로드 인증 토큰
+     *
+     * 빌드 시 주입되며(app/build.gradle.kts), 미주입 시 빈 문자열이라 서버가 업로드를 거부한다.
+     */
+    @Provides
+    @Named("reportApiToken")
+    fun provideReportApiToken(): String = BuildConfig.REPORT_API_TOKEN
 
     @Provides
     @Singleton
