@@ -25,3 +25,9 @@ node_modules/
 .gradle/
 ~$*
 graphify-out/
+
+# 계획서 변환 산출물 — build.sh 로 언제든 재생성 가능
+docs/proposal/output/
+
+# 계획서 자산 묶음 zip — assets/ 와 md 원본이 이미 개별 추적되므로 중복(3.7MB)
+docs/proposal/*.zip

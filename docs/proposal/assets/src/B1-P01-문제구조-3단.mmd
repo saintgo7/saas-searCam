@@ -1,0 +1,44 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    wrappingWidth: 420
+---
+flowchart TD
+    T1["<b>① 위협 환경</b> — 어디서 발생하는가"]
+    T1 --> A1 & A2 & A3
+
+    A1["<b>숙박업소</b><br/>시민 체감 불안 1순위 43%"]
+    A2["<b>공중화장실</b><br/>전국 61,825개소 · 불안 36%"]
+    A3["<b>탈의실 · 피트니스 · 사무공간</b><br/>공식 집계 부존재"]
+
+    A1 & A2 & A3 --> T2
+
+    T2["<b>② 병목 — 본 과제의 개입 지점</b><br/>발생 시점·현장에서 개인이 확인할 수단이 없음"]
+    T2 --> B1 & B2 & B3
+
+    B1["<b>전문 장비 접근성 한계</b><br/>NLJD 200만~1,000만원 · 열화상 100만~500만원<br/>상시 휴대 불가 · 전문성 요구"]
+    B2["<b>공적 점검 실효성 부재</b><br/>2021~2023 지자체 점검 112만여 회 → 적발 0건<br/>예산 40억원+ · 상시형 장비 1,200여 대"]
+    B3["<b>기존 앱 신뢰 미확보</b><br/>카테고리 1위 앱(10M+) 평점 3.6<br/>판정 근거·탐지 한계 미고지"]
+
+    B1 & B2 & B3 --> T3
+
+    T3["<b>③ 피해 영향</b> — 무엇이 남는가"]
+    T3 --> C1 & C2 & C3 & C4
+
+    C1["<b>범죄 재증가</b><br/>2020년 5,005건 → 2024년 6,101건 (+21.9%)"]
+    C2["<b>사전 발견 수단 부재</b><br/>검거율 89.2%에도 발생건수 증가"]
+    C3["<b>체감 불안 고착</b><br/>여성 39.4% · 20대 여성 48.5%"]
+    C4["<b>예방행동의 도구 공백</b><br/>육안으로 화장실 구멍 확인 61%"]
+
+    C4 -.- NOTE
+    NOTE["<b>출처</b> — 대검찰청 「2025 범죄분석」(2024년 기준) · 성평등가족부 「2025년 성폭력 안전실태조사」(n=10,151, ±0.99%p)<br/>행정안전부 공중화장실 전수조사(2025.12) · 이성권 의원실 국정감사 자료(환경신문 2024.10.28. 보도)<br/>서울시·나무여성인권상담소 조사(뉴시스 2019.6. 보도) · Google Play 리스팅 실측(2026-07-28)<br/>※ 장비 가격 구간은 자사 내부 추정치이며, 유통사 견적 근거는 본 과제 1차년도에 확보 예정"]
+
+    style T1 fill:#ECEFF1,stroke:#546E7A,stroke-width:2px
+    style T3 fill:#ECEFF1,stroke:#546E7A,stroke-width:2px
+    style T2 fill:#FFF3E0,stroke:#E65100,stroke-width:3px
+    style B1 fill:#FFE0B2,stroke:#E65100,stroke-width:2px
+    style B2 fill:#FFCDD2,stroke:#B71C1C,stroke-width:3px
+    style B3 fill:#FFE0B2,stroke:#E65100,stroke-width:2px
+    style NOTE fill:#FFFFFF,stroke:#BDBDBD,stroke-dasharray: 4 3

@@ -1,0 +1,39 @@
+flowchart TD
+    I0["전면 카메라 프레임 입력<br/>(후면 대비 IR 차단 필터가 약한 경로)"]
+    I1{"고휘도 검출<br/>intensity &gt; 200 / 255<br/>(고정 임계 — 역반사의 적응형과 대조)"}
+    I2["클러스터링 · 병합거리 5px<br/>클러스터 상한 200개"]
+    I3{"색상 근사 분류<br/>R = mean, G = mean × 0.6, B = mean × 0.8<br/>PURPLE(940nm) / WHITE(850nm)만 통과"}
+    I4{"깜빡임 오탐 제거<br/>점멸 3회 초과 시 배제"}
+    I5{"이동 오탐 제거<br/>누적 이동 30px 초과 시 배제<br/>(추적 허용오차 ±15px)"}
+    I6{"지속시간 확정<br/>동일 위치 3,000ms 이상 지속 발광"}
+    OUT["IR 포인트 확정<br/>배점 : 3초 지속 +30 / 위치 안정 +25 /<br/>PURPLE +20 / intensity 220 초과 +15"]
+
+    X1["탈락 — 일반 조명·저휘도 영역"]
+    X2["탈락 — RED 경계광<br/>(가시광선 광원)"]
+    X3["탈락 — 상태표시등 LED<br/>(주기적 점멸 특성)"]
+    X4["탈락 — 반사광·이동 광원"]
+    X5["미확정 — 일시적 발광"]
+
+    DEV["본 과제 개발 항목<br/>현 근사식은 UV 플레인 미사용 →<br/>WHITE 조건(G&gt;180)이 mean ≥ 302를 요구해 도달 불가,<br/>유효 검출 구간이 mean ∈ [201, 250)으로 축소·전량 PURPLE 기록<br/>⇒ UV 플레인 기반 색상 분류기 재구현 + 파장대별 응답 실측"]
+
+    I0 --> I1
+    I1 -- "통과" --> I2 --> I3
+    I1 -- "미달" --> X1
+    I3 -- "통과" --> I4
+    I3 -- "RED" --> X2
+    I4 -- "통과" --> I5
+    I4 -- "초과" --> X3
+    I5 -- "통과" --> I6
+    I5 -- "초과" --> X4
+    I6 -- "충족" --> OUT
+    I6 -- "미달" --> X5
+    I3 -.-> DEV
+
+    style OUT fill:#1B5E20,stroke:#1B5E20,color:#FFFFFF
+    style I3 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style DEV fill:#FFEBEE,stroke:#C62828,stroke-width:2px
+    style X1 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X2 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X3 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X4 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X5 fill:#F5F5F5,stroke:#BDBDBD,color:#616161

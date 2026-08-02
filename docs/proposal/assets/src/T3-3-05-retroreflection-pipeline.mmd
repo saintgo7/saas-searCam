@@ -1,0 +1,41 @@
+flowchart TD
+    S0["플래시 사이클 구동<br/>ON 2,000ms / OFF 200ms"]
+    S1["STEP 1 전처리<br/>YUV_420_888 Y플레인 추출<br/>rowStride·pixelStride 직접 인덱싱"]
+    S2{"STEP 2 적응형 임계값<br/>T = max(평균밝기 × 3.0, 240)"}
+    S3{"8-연결 BFS 클러스터링<br/>유효 면적 1.0 ~ 100.0 px²<br/>탐색 상한 201px"}
+    S4{"STEP 3 원형도<br/>4πA / P² ≥ 0.8"}
+    S5{"주변 대비비 ≥ 5.0<br/>(반경 20px 비교)"}
+    S6{"STEP 4 시간축 안정성<br/>연속 5프레임 · 위치 ±10px<br/>미검출 시 카운터 −1"}
+    S7{"STEP 5 플래시 차분<br/>flashDependency =<br/>ON에서 검출 AND OFF에서 소실"}
+    OUT["역반사 포인트 확정<br/>배점 합산 : 반지름·원형도 +30 /<br/>시간 안정 +20 / 플래시 의존 +25 /<br/>대비 20 초과 +15 / 밝기 230 초과 +10"]
+
+    X2["탈락 — 배경 밝기 수준<br/>(조명 균일면·저휘도 노이즈)"]
+    X3["탈락 — 면적 미달·초과<br/>(픽셀 노이즈 / 넓은 반사면)"]
+    X4["탈락 — 비원형 형상<br/>(금속 모서리·거울면 반사)"]
+    X5["탈락 — 저대비 광원<br/>(주변까지 밝은 확산광)"]
+    X6["탈락 — 순간 잡광<br/>(손떨림·통행 반사)"]
+    X7["탈락 — 상시 발광체<br/>(LED 표시등·창문 외광)"]
+
+    S0 --> S1 --> S2
+    S2 -- "통과" --> S3
+    S2 -- "미달" --> X2
+    S3 -- "통과" --> S4
+    S3 -- "범위 밖" --> X3
+    S4 -- "통과" --> S5
+    S4 -- "미달" --> X4
+    S5 -- "통과" --> S6
+    S5 -- "미달" --> X5
+    S6 -- "통과" --> S7
+    S6 -- "미달" --> X6
+    S7 -- "통과" --> OUT
+    S7 -- "미달" --> X7
+
+    style OUT fill:#1B5E20,stroke:#1B5E20,color:#FFFFFF
+    style S4 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style S7 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style X2 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X3 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X4 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X5 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X6 fill:#F5F5F5,stroke:#BDBDBD,color:#616161
+    style X7 fill:#F5F5F5,stroke:#BDBDBD,color:#616161

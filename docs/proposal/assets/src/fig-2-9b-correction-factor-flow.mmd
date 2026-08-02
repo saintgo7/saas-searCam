@@ -1,0 +1,37 @@
+flowchart TD
+    A["계층별 점수 s_ℓ 산출<br/>WIFI / LENS / IR / MAGNETIC<br/>(계층 내 개별 항목의 <b>최댓값</b> 채택 — 평균 아님)"]
+    B{"1단계 — Wi-Fi 계층<br/>status = COMPLETED ?"}
+    C1["가중치 세트 A (Wi-Fi 연결)<br/>WIFI 0.50 / LENS 0.20<br/>IR 0.15 / MAGNETIC 0.15 &nbsp; Σ=1.00"]
+    C2["가중치 세트 B (Wi-Fi 미연결)<br/>WIFI 0.00 / LENS 0.45<br/>IR 0.30 / MAGNETIC 0.25 &nbsp; Σ=1.00"]
+    D["2단계 — 가중 합산<br/>Σ w_ℓ(c) · s_ℓ"]
+    E{"3단계 — 동시 양성 계층 수 n₊<br/>status = COMPLETED AND s_ℓ &gt; 0"}
+    F0["n₊ = 0 → 보정계수 ×1.0<br/>중립"]
+    F1["n₊ = 1 → 보정계수 ×0.7<br/>단일 센서 단독 양성은 신뢰도 30% 하향<br/>(오탐 억제)"]
+    F2["n₊ = 2 → 보정계수 ×1.2<br/>서로 다른 물리원리 교차 확인"]
+    F3["n₊ ≥ 3 → 보정계수 ×1.5<br/>다계층 동시 양성 — 고위험 증폭"]
+    G["R = clamp( round( C(n₊) × Σ w·s ), 0, 100 )"]
+    H["RiskLevel 5등급<br/>SAFE 0~20 · INTEREST 21~40 · CAUTION 41~60<br/>DANGER 61~80 · CRITICAL 81~100"]
+    N["구조적 제약 — Quick Scan<br/>100 × 0.50 × 0.7 = 최대 35점<br/>CAUTION(41점) 도달 불가<br/>⇒ 모드별 점수 정규화 재설계(본 과제 1차년도)"]
+
+    A --> B
+    B -- "예" --> C1
+    B -- "아니오" --> C2
+    C1 --> D
+    C2 --> D
+    D --> E
+    E --> F0
+    E --> F1
+    E --> F2
+    E --> F3
+    F0 --> G
+    F1 --> G
+    F2 --> G
+    F3 --> G
+    G --> H
+    G -.-> N
+
+    style F1 fill:#FFF3E0,stroke:#E65100,stroke-width:3px
+    style F3 fill:#FFEBEE,stroke:#C62828,stroke-width:2px
+    style E fill:#E3F2FD,stroke:#1565C0,stroke-width:2px
+    style H fill:#1B5E20,stroke:#1B5E20,color:#FFFFFF
+    style N fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#B71C1C

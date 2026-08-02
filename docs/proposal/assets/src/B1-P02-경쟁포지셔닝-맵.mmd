@@ -1,0 +1,27 @@
+---
+config:
+  theme: neutral
+  quadrantChart:
+    chartWidth: 900
+    chartHeight: 720
+    titleFontSize: 22
+    quadrantLabelFontSize: 17
+    pointLabelFontSize: 15
+    xAxisLabelFontSize: 15
+    yAxisLabelFontSize: 15
+---
+quadrantChart
+    title 탐지 수단 포지셔닝 — 개인 접근성 × 탐지 역량
+    x-axis "접근성 낮음 (고가·비휴대)" --> "접근성 높음 (0원·상시 소지)"
+    y-axis "탐지 역량 낮음 (단일 채널)" --> "탐지 역량 높음 (다중 물리채널)"
+    quadrant-1 "상시 개인 스크리닝 — 기존 공백 영역"
+    quadrant-2 "전문 장비·서비스 (개인 접근 불가)"
+    quadrant-3 "공적 대여·점검 (공급량 극소)"
+    quadrant-4 "기존 무료 앱 (단일 채널)"
+    "NLJD 200만~1,000만원": [0.10, 0.92]
+    "전문 점검 15~30만원/회": [0.30, 0.86]
+    "열화상 100만~500만원": [0.17, 0.76]
+    "RF 스캐너 50만~300만원": [0.24, 0.64]
+    "지자체 무상대여 장비": [0.38, 0.56]
+    "기존 스마트폰 앱": [0.78, 0.20]
+    "SearCam [목표 위치]": [0.82, 0.74] radius: 9, color: #B71C1C, stroke-color: #B71C1C, stroke-width: 2px

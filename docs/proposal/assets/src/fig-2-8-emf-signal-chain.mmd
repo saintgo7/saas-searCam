@@ -1,0 +1,30 @@
+flowchart TD
+    E1["① 원시 3축 수집<br/>registerListener delay 50,000μs 지정 = 20Hz 목표<br/>magnitude = √(x² + y² + z²)"]
+    E2["② 축별 독립 이동평균<br/>x / y / z 각 축 FIFO 큐, 윈도우 N = 10"]
+    E3{"③ 급변 게이트<br/>abs(Δmagnitude) &gt; 50μT<br/>AND Δt &lt; 300ms"}
+    E3A["직전 평균값 유지<br/>← 단말 진동모터·스피커·충전기<br/>순간 간섭 배제"]
+    E4["④ 베이스라인 확보<br/>캘리브레이션 30샘플 평균<br/>noiseFloor = 표본 표준편차 × 2 (≈2σ)"]
+    E5{"⑤ 노이즈 바닥 절삭<br/>abs(magnitude − baseline) &lt; noiseFloor"}
+    E5A["delta = 0 강제<br/>← 환경 자기장 미세 변동 제거"]
+    E6["delta 확정 (μT)"]
+    E7["⑥ EmfLevel 5구간 매핑 · 계층 기여 점수<br/>NORMAL 0~5μT → 0점<br/>INTEREST 5~15μT → 20점<br/>CAUTION 15~30μT → 50점<br/>SUSPECT 30~50μT → 75점<br/>STRONG_SUSPECT ≥ 50μT → 95점"]
+    E8["구조적 상한 95점<br/>자기장 단독으로는 100점(확정) 판정 불가<br/>+ 교차검증 단일 계층 하향 보정 ×0.7 이중 억제"]
+    DEV["본 과제 개발 항목<br/>· 구간 경계(5/15/30/50μT)·배점의 실험적 근거 확보<br/>· 실효 샘플링률 실측(delay는 힌트일 뿐 보장값 아님)<br/>· 수집부 동시성 보강 · 감도 3단계 판정경로 연결"]
+
+    E1 --> E2 --> E3
+    E3 -- "해당(급변)" --> E3A
+    E3 -- "정상" --> E4
+    E3A --> E4
+    E4 --> E5
+    E5 -- "미만" --> E5A
+    E5 -- "이상" --> E6
+    E5A --> E6
+    E6 --> E7 --> E8
+    E7 -.-> DEV
+
+    style E3 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style E5 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style E8 fill:#1B5E20,stroke:#1B5E20,color:#FFFFFF
+    style DEV fill:#FFEBEE,stroke:#C62828,stroke-width:2px
+    style E3A fill:#F5F5F5,stroke:#BDBDBD,color:#424242
+    style E5A fill:#F5F5F5,stroke:#BDBDBD,color:#424242

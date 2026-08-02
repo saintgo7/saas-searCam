@@ -1,0 +1,61 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    wrappingWidth: 520
+---
+flowchart LR
+    subgraph SEG["① 고객 세그먼트"]
+        direction TB
+        S1["<b>B2C 개인 이용자</b><br/>불안 응답 여성 39.4%<br/>20대 여성 48.5%<br/>디지털성범죄 피해자 20대 50.9%"]
+        S2["<b>B2B 시설 사업자</b><br/>숙박업 69,000개소<br/>관광숙박업 2,996개소·226,840실"]
+        S3["<b>B2G 지자체</b><br/>공중화장실 61,825개소<br/>정부 설치 계획은 12.1%만 커버"]
+    end
+
+    subgraph TRG["② 사용 트리거"]
+        direction TB
+        E1["숙소 체크인 직후<br/>국내여행 2억 9,182만 회/년"]
+        E2["공중화장실·탈의실<br/>이용 직전"]
+        E3["정기 자체 점검·인증 유지<br/>월 1회 이상"]
+    end
+
+    subgraph FLW["③ 앱 사용 흐름"]
+        direction TB
+        F1["Quick Scan<br/>[목표 30초] 네트워크 중심"]
+        F2["위험도 0~100 · 5등급 판정<br/>교차검증 보정계수 적용"]
+        F3["Full Scan<br/>[목표 3분] 4계층 병렬"]
+        F4["육안 체크리스트<br/>센서 탐지 불가 유형 보완"]
+        F5["판정 근거 + 탐지 한계 고지<br/>어느 계층이 몇 점을 부여했는지"]
+        F6["리포트 저장·공유 / 112 신고 안내<br/>[본 과제 개발항목: 저장 배선·원터치 신고]"]
+    end
+
+    subgraph OUT["④ 세그먼트별 결과"]
+        direction TB
+        R1["개인 — 근거 있는 안심,<br/>위험 시 전문 점검·신고 연계"]
+        R2["사업자 — 인증 숙소 배지<br/>[2차년도 목표 100개소]"]
+        R3["지자체 — 상시·분산 스크리닝으로<br/>정기점검(적발 0건) 보완"]
+    end
+
+    S1 --> E1
+    S1 --> E2
+    S2 --> E3
+    S3 --> E3
+    E1 --> F1
+    E2 --> F1
+    E3 --> F3
+    F1 --> F2
+    F2 -->|"CAUTION 이상"| F3
+    F3 --> F4 --> F5 --> F6
+    F2 -->|"SAFE·INTEREST"| F5
+    F6 --> R1
+    F6 --> R2
+    F6 --> R3
+
+    style S1 fill:#E3F2FD,stroke:#1565C0
+    style S2 fill:#E8F5E9,stroke:#2E7D32
+    style S3 fill:#F3E5F5,stroke:#6A1B9A
+    style F2 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style F5 fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    style F6 fill:#FFFDE7,stroke:#F9A825,stroke-dasharray: 4 3
+    style R2 fill:#FFFDE7,stroke:#F9A825,stroke-dasharray: 4 3

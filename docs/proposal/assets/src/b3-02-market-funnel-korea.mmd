@@ -1,0 +1,23 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    wrappingWidth: 520
+---
+flowchart TD
+    A["<b>① TAM 상한</b> · B2C 모수<br/>국내 휴대폰 회선 57,626,984 회선<br/>스마트폰 보유율 96.0%<br/><i>[과기정통부 2026.5] [방미통위 2025]</i>"]
+    B["<b>② 수요 발생 이벤트</b><br/>국내여행 2억 9,182만 회 / 지출 36조 8,000억원<br/><i>[문화체육관광부 「국민여행조사」 2024]</i>"]
+    C["<b>③ B2B·B2G 점검 대상 시설</b><br/>숙박업 69,000 + 공중화장실 61,825 = 130,825개소<br/><i>[국가데이터처 2024] [행정안전부 2025.12]</i>"]
+    D["<b>④ 2차년도 목표(실적 아님)</b><br/>B2B 계약 [100개소] · 침투율 [0.14%]<br/>누적 다운로드 [150,000건] · WCS [20,000회/주]"]
+
+    A --> B --> C --> D
+
+    N["<b>주석</b> · 금액 기준 SAM/SOM은 ARPU·유료전환율 출처 부존재로 산출하지 않음<br/>회선 수(회선 기준)와 보유율(개인 기준)은 산출 단위가 달라 곱셈 결합하지 않음<br/>글로벌 매출 기준 TAM/SAM은 조사기관 간 최대 150배 격차로 제시하지 않음"]
+    D -.- N
+
+    style A fill:#E3F2FD,stroke:#1565C0,stroke-width:2px
+    style B fill:#BBDEFB,stroke:#1565C0,stroke-width:2px
+    style C fill:#90CAF9,stroke:#0D47A1,stroke-width:2px
+    style D fill:#FFF3E0,stroke:#E65100,stroke-width:3px
+    style N fill:#FFFFFF,stroke:#BDBDBD,stroke-dasharray: 4 3

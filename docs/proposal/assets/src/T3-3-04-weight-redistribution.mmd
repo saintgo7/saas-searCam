@@ -1,0 +1,47 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    nodeSpacing: 35
+    rankSpacing: 230
+    wrappingWidth: 620
+---
+flowchart LR
+    subgraph C1["c = Wi-Fi 연결됨"]
+        direction TB
+        W1["<b>WIFI 0.50</b><br/>네트워크 프로토콜<br/><i>숙박업소 객실 · 사무공간</i>"]
+        W2["LENS 0.20<br/>광학 역반사"]
+        W3["IR 0.15<br/>근적외선 발광"]
+        W4["MAGNETIC 0.15<br/>자기장 이상"]
+        WS["Σ w = <b>1.00</b>"]
+    end
+
+    subgraph C2["c = Wi-Fi 미연결"]
+        direction TB
+        R1["<b>WIFI 0.00</b><br/>계층 자동 비활성화<br/><i>탈의실 · 공중화장실 · 라커룸</i>"]
+        R2["<b>LENS 0.45</b><br/>광학 역반사"]
+        R3["<b>IR 0.30</b><br/>근적외선 발광"]
+        R4["<b>MAGNETIC 0.25</b><br/>자기장 이상"]
+        RS["Σ w = <b>1.00</b>"]
+    end
+
+    W1 == "0.50은 소멸이 아니라 <b>이관</b>" ==> R1
+    W1 -- "<b>+0.25</b>" --> R2
+    W1 -- "<b>+0.15</b>" --> R3
+    W1 -- "<b>+0.10</b>" --> R4
+    W2 -. "유지 0.20" .-> R2
+    W3 -. "유지 0.15" .-> R3
+    W4 -. "유지 0.15" .-> R4
+
+    NOTE["<b>설계 의도</b> — Wi-Fi 계층이 무력화되어도 위험도 스케일이 붕괴하지 않고 0~100 범위를 온전히 사용함. 가중치 벡터는 상황변수 c에 따라 <b>런타임에 전환</b>되며 두 벡터 모두 합이 정확히 1.00임.<br/>※ 설계문서의 '렌즈 35%'는 코드의 LENS(0.20) + IR(0.15) 합산값이며 코드도 동일하게 계산함. ／ 출처: LayerType.kt:19-28 (코드 상수 실측, 2026-07-28)<br/>※ 재분배 비율(0.25 / 0.15 / 0.10)의 <b>실측 판별력 근거 확보는 본 과제 개발 항목</b> — 현재는 설계값임"]
+
+
+    style W1 fill:#FFCDD2,stroke:#C62828,stroke-width:3px
+    style R1 fill:#ECEFF1,stroke:#90A4AE,stroke-width:2px,stroke-dasharray: 5 4
+    style R2 fill:#C8E6C9,stroke:#2E7D32,stroke-width:3px
+    style R3 fill:#C8E6C9,stroke:#2E7D32,stroke-width:3px
+    style R4 fill:#C8E6C9,stroke:#2E7D32,stroke-width:3px
+    style WS fill:#FFFFFF,stroke:#616161,stroke-width:2px
+    style RS fill:#FFFFFF,stroke:#616161,stroke-width:2px
+    style NOTE fill:#FAFAFA,stroke:#BDBDBD,stroke-dasharray: 4 3

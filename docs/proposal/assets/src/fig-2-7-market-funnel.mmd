@@ -1,0 +1,25 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    wrappingWidth: 520
+---
+flowchart TD
+    T["<b>TAM</b> · 디바이스 기반 모수<br/>휴대폰 회선 57,626,984 회선<br/>스마트폰 보유율 96.0%<br/><i>[과기정통부 2026.5월 말] [방미통위 2025]</i>"]
+    S["<b>SAM</b> · 점검 대상 시설<br/>숙박업 69,000 + 공중화장실 61,825<br/>= 약 130,800개소<br/><i>[국가데이터처 2024] [행정안전부 2025.12]</i>"]
+    O["<b>SOM</b> · 수요 발생 이벤트<br/>국내여행 2억 9,182만 회/년<br/><i>[문화체육관광부 「국민여행조사」 2024]</i>"]
+
+    T --> S --> O
+
+    G["<b>정책 커버리지 공백</b><br/>정부 탐지시스템 설치 계획 7,500곳<br/>÷ 공중화장실 61,825개소 = <b>12.1%</b><br/>사각지대 87.9% + 민간 숙박 69,000개소"]
+    N["<b>미산정 고지</b><br/>글로벌 매출 기준 TAM/SAM 미제시<br/>금액 기준 SAM/SOM 미산정<br/>(ARPU·유료전환율 검증 출처 부존재)"]
+
+    S -.- G
+    O -.- N
+
+    style T fill:#E3F2FD,stroke:#1565C0,stroke-width:2px
+    style S fill:#BBDEFB,stroke:#1565C0,stroke-width:2px
+    style O fill:#90CAF9,stroke:#0D47A1,stroke-width:3px
+    style G fill:#FFF3E0,stroke:#E65100,stroke-dasharray: 4 3
+    style N fill:#FFFFFF,stroke:#BDBDBD,stroke-dasharray: 4 3

@@ -1,0 +1,41 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    nodeSpacing: 50
+    rankSpacing: 60
+---
+flowchart LR
+    DI["<b>di</b> — Hilt 모듈<br/><b>5파일 / 447줄</b><br/>@InstallIn(SingletonComponent) 5<br/>@Inject constructor 31개소 · @Binds 6"]
+
+    subgraph CORE["Clean Architecture 단방향 3계층 (물리 분리 완료)"]
+        direction LR
+        UI["<b>ui</b> — Compose 화면 · ViewModel<br/><b>31파일 / 6,179줄</b><br/>화면 라우트 13 · @Composable 77 · @HiltViewModel 7"]
+        DOM["<b>domain</b> — UseCase · 모델 · Repository 인터페이스<br/><b>21파일 / 1,541줄</b><br/>모델 11 · 인터페이스 5 · UseCase 5<br/><b>Android 프레임워크 비의존 계층</b>"]
+        DATA["<b>data</b> — 센서 · 분석 · 저장 · 통신 구현<br/><b>27파일 / 4,590줄</b><br/>analysis 6파일 1,083줄 · sensor 5파일 1,522줄<br/>local 9파일 759줄 (Room 엔티티 4 · DAO 3 · 쿼리 14)"]
+
+        UI -- "의존 (단방향)" --> DOM
+        DOM -- "Repository 추상 호출" --> DATA
+        DATA -. "구현 제공 · 인터페이스 5 ↔ 구현 5 (의존 역전)" .-> DOM
+    end
+
+    TEST["<b>test</b> — JVM 단위 테스트<br/><b>6파일 / 1,247줄 · @Test 90개 작성</b><br/>PortScanner 23 · NoiseFilter 17 · RiskCalculator 15<br/>CalculateRiskUseCase 12 · RunQuickScan 12 · CrossValidator 11<br/>⚠ 실행 · 커버리지 검증 이력 <b>0회</b> (1차년도 최우선 항목)"]
+    UTIL["<b>util · 루트</b> — 공통 유틸 · 진입점<br/><b>6파일 / 658줄</b><br/>(util 4파일 590줄 + 진입점 2파일 68줄)<br/>에러코드 E1xxx · E2xxx · E3xxx 15종 사용"]
+
+    DI -. "전 계층에 주입" .-> CORE
+    UTIL -. "공통 참조" .-> CORE
+    CORE -. "순수 로직 6클래스가 검증 대상<br/>(실기기 없이 JVM에서 검증 가능)" .-> TEST
+
+    CAP["<b>총계 96파일 / 14,662줄</b><br/>(main 90파일 13,415줄 + test 6파일 1,247줄)<br/>조사일 2026-07-28 · 커밋 6f47456<br/><b>설계도가 아니라 리포지토리 실측치</b><br/>800줄/파일 규칙 위반 0건<br/>※ 단방향 규칙 준수, 'domain Android 비의존'은<br/>3파일 위반(LifecycleOwner import) → 1차년도 리팩터링"]
+
+    CORE -.- CAP
+
+    style DOM fill:#E8F5E9,stroke:#2E7D32,stroke-width:3px
+    style UI fill:#E3F2FD,stroke:#1565C0,stroke-width:2px
+    style DATA fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px
+    style DI fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px
+    style TEST fill:#FFFDE7,stroke:#F9A825,stroke-width:2px
+    style UTIL fill:#FAFAFA,stroke:#9E9E9E,stroke-width:1px
+    style CAP fill:#FAFAFA,stroke:#BDBDBD,stroke-dasharray: 4 3
+    linkStyle 6 stroke-width:0px

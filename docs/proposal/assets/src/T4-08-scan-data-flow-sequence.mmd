@@ -1,0 +1,41 @@
+---
+config:
+  theme: neutral
+  sequence:
+    actorMargin: 60
+    width: 190
+    noteAlign: left
+---
+sequenceDiagram
+    autonumber
+    actor U as 사용자
+    participant UI as ui<br/>ScanScreen · ViewModel
+    participant UC as domain<br/>RunFullScanUseCase
+    participant SEN as data/sensor<br/>Wifi · Lens · Ir · Magnetic
+    participant CR as domain<br/>CalculateRiskUseCase
+    participant DB as data/local<br/>Room(SQLCipher)
+
+    U->>UI: Full Scan 시작 (권한 확인 후)
+    UI->>UC: invoke() → Flow[ScanReport] 구독
+
+    Note over UC,SEN: coroutineScope + async — 4계층 동시 시작<br/>계층별 독립 타임아웃 Wi-Fi 30s / LENS 60s / IR 45s / EMF 30s
+
+    UC->>SEN: 4계층 병렬 수집 요청
+    SEN-->>UC: LayerResult ×4 (계층 점수 s = 계층 내 최댓값)
+    Note over SEN,DB: 실패 계층은 FAILED 상태로 격리 —<br/>전체 스캔을 중단시키지 않고<br/>나머지 계층만으로 점수 산출
+
+    UC->>UI: 진행률 emit (계층별 상태 스트리밍)
+    UI-->>U: 진행 화면 갱신
+
+    UC->>CR: layerResults 전달
+    Note over UC,CR: ① Wi-Fi 연결 여부로 가중치 벡터 선택<br/>(0.50/0.20/0.15/0.15 ↔ 0.00/0.45/0.30/0.25)<br/>② 가중합 Σ w·s<br/>③ 양성 계층 수 n₊ → 보정계수 C(1.0/0.7/1.2/1.5)<br/>④ clamp(round(C×Σ), 0, 100) → RiskLevel 5등급
+    CR-->>UC: riskScore(0~100) · riskLevel · correctionFactor
+
+    UC->>UI: emit(ScanReport) — 계층결과·기기목록·역반사점·EMF 요약
+    UI-->>U: 결과 화면 (위험도 게이지 · 계층별 근거)
+
+    rect rgb(255, 235, 235)
+    UC--xDB: saveReport() 호출부 0건 → 리포트 영속화 미배선
+    UI--xDB: PdfGenerator.kt(569줄) 호출부 0건 · RiskPointEntity DAO 부재
+    end
+    Note over UC,DB: ⚠ 붉은 구간 = 현재 배선 미완 — 본 과제 1차년도 개발 항목<br/>(리포트 Room 저장 배선 · PDF 생성기 배선 · 위험지점 DAO 완성)<br/>※ findings 생성 로직도 emptyList() 반환 상태 → 근거 생성 로직 구현 예정

@@ -1,0 +1,37 @@
+%%{init: {'flowchart': {'wrappingWidth': 620, 'htmlLabels': true}}}%%
+flowchart TD
+    REP["<b>대표 (연구책임자) — 현원 1명 · 전 기간</b><br/>아키텍처 총괄 · 탐지 알고리즘 설계 · 교차검증 엔진<br/>담당 개발항목: 4-1 전반, A4·A5, 실증 프로토콜 설계"]
+
+    subgraph Q1["신규 채용 — 1차년도 1분기"]
+        direction LR
+        AND["<b>Android 개발자 [2]명</b><br/>A1·A2·A3·A7·A8<br/>Compose UI · 계측 테스트(A9)<br/>리포트 영속화·PDF 배선·OUI 파이프라인 탑재"]
+        CV["<b>영상·신호처리 연구원 [1]명</b><br/>역반사·IR 분석 알고리즘 고도화<br/>파라미터 실증 튜닝 · 검체 영상 데이터셋"]
+    end
+
+    subgraph Q2["신규 채용 — 1차년도 2분기"]
+        direction LR
+        QA["<b>검증(QA) 엔지니어 [1]명</b><br/>4-2-4 실증 검증 프로토콜 운영<br/>카메라 검체 6종 × 환경 3종 × 기기 5기종 매트릭스 시험<br/>회귀 자동화 · 빌드/테스트 실행 검증"]
+        BE["<b>백엔드·DevOps 엔지니어 [1]명</b><br/>4-2-5 CI/CD 파이프라인 구축<br/>4-2-6 보안 통제 3종(동의 게이트·MAC 익명화·접근제어)<br/>4-2-7 서버 고도화"]
+    end
+
+    EXT["<b>외부 위촉 — 개인정보·법무 자문 [1]명</b> (필요 시)<br/>동의 절차·처리방침·이용약관 검토, 개인정보 영향평가 검증"]
+    COL["<b>외부 협력 추진 대상</b> — 협약 체결 이력 <b>0건</b>, 착수 후 추진<br/>① 학술·기술 자문(선행연구 보유 국내 연구기관) ② 실증 현장(지자체·여성안전단체·숙박사업자) ③ 제3자 공인시험기관<br/>미달 시 대체 경로: 자체 모사 시험환경 구축"]
+
+    GATE["<b>품질 승인 체계</b> — 승인 권한의 1인 집중 방지<br/>Alpha→Beta: 개발 리드 / Beta→RC: 개발 리드 + 총괄 / RC→GA: 총괄(대표)<br/>※ 채용 완료 전에는 외부 자문위원 교차 검토를 필수 절차로 대체"]
+
+    REP --> Q1
+    REP --> Q2
+    REP -.->|"위촉"| EXT
+    REP -.->|"협력 추진"| COL
+    Q1 --> GATE
+    Q2 --> GATE
+
+    TOT["<b>총 [6]명 내외</b> (현원 1 + 신규 [5]) · 1차년도 [48] M/M → 2차년도 [64] M/M<br/>채용 직무는 4-2-5 완료도 구분표의 '미착수·실측 0건' 항목에 1:1 대응"]
+    GATE --- TOT
+
+    style REP fill:#E3F2FD,stroke:#1565C0,stroke-width:3px
+    style QA fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px
+    style BE fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px
+    style COL fill:#FFEBEE,stroke:#C62828,stroke-dasharray: 5 5
+    style EXT fill:#F3E5F5,stroke:#6A1B9A,stroke-dasharray: 5 5
+    style TOT fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px

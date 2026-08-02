@@ -1,0 +1,57 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    nodeSpacing: 45
+    rankSpacing: 70
+    wrappingWidth: 700
+---
+flowchart LR
+    subgraph SEN["① 센서 수집"]
+        direction TB
+        S1["<b>WifiScanner</b><br/>ARP 직독 · mDNS 5,000ms<br/>SSDP 3,000ms TTL=1<br/>선별 포트스캔 8종 500ms<br/><i>타임아웃 30초</i>"]
+        S2["<b>LensDetector</b><br/>YUV Y플레인 · 플래시<br/>ON 2,000ms / OFF 200ms<br/><i>타임아웃 60초</i>"]
+        S3["<b>IrDetector</b><br/>휘도 &gt; 200/255<br/>3,000ms 이상 지속 발광<br/><i>타임아웃 45초</i>"]
+        S4["<b>MagneticSensor</b><br/>3축 자기장 20 Hz 수집<br/>베이스라인 30샘플<br/><i>타임아웃 30초</i>"]
+    end
+
+    subgraph ANA["② 분석 · 판정"]
+        direction TB
+        A1["<b>RiskCalculator</b> + OuiDatabase<br/>6단서 가산 → 100 클램프<br/>카메라 판정선 40점"]
+        A2["<b>RetroreflectionAnalyzer</b><br/>임계 max(평균×3.0, 240)<br/>원형도 4πA/P² ≥ 0.8<br/>대비비 ≥ 5.0 · 5프레임 ±10px"]
+        A3["<b>IrDetector 판정</b><br/>깜빡임 &gt; 3회 배제<br/>이동 &gt; 30px 배제"]
+        A4["<b>NoiseFilter</b><br/>이동평균 N=10<br/>급변 게이트 |Δ|&gt;50μT ∧ Δt&lt;300ms<br/>2σ 노이즈 바닥 절삭"]
+    end
+
+    subgraph LR4["③ LayerResult"]
+        direction TB
+        L1["<b>WIFI</b><br/>s₁"]
+        L2["<b>LENS</b><br/>s₂"]
+        L3["<b>IR</b><br/>s₃"]
+        L4["<b>MAGNETIC</b><br/>s₄"]
+    end
+
+    S1 --> A1 --> L1
+    S2 --> A2 --> L2
+    S3 --> A3 --> L3
+    S4 --> A4 --> L4
+
+    SUM["<b>④ 상황적응형 가중합</b><br/>Σ w(c)·s<br/>Wi-Fi 연결 0.50 / 0.20 / 0.15 / 0.15<br/>Wi-Fi 미연결 0.00 / 0.45 / 0.30 / 0.25<br/>(각 Σw = 1.00)"]
+    NP["<b>⑤ 동시 양성 계층 수 n₊</b><br/>판정: status = COMPLETED ∧ s &gt; 0<br/>실패 계층은 FAILED로 격리,<br/>나머지 계층만으로 산출"]
+    CF["<b>⑥ 비선형 보정계수 C(n₊)</b><br/>n₊=0 → 1.0<br/><b>n₊=1 → 0.7 (오탐 억제 · 하향)</b><br/>n₊=2 → 1.2 · n₊≥3 → 1.5"]
+    SC["<b>⑦ 위험도</b><br/>R = clamp(round(C×Σw·s), 0, 100)"]
+    RL["<b>⑧ RiskLevel 5등급</b><br/>SAFE 0~20 · INTEREST 21~40<br/>CAUTION 41~60 · DANGER 61~80<br/>CRITICAL 81~100"]
+
+    L1 -- "w = 0.50 / 0.00" --> SUM
+    L2 -- "w = 0.20 / 0.45" --> SUM
+    L3 -- "w = 0.15 / 0.30" --> SUM
+    L4 -- "w = 0.15 / 0.25" --> SUM
+    SUM --> NP --> CF --> SC --> RL
+
+    CAP["<b>기 구현 규모</b> data/sensor 5파일 1,522줄 + data/analysis 6파일 1,083줄 = 11파일 2,605줄 · 계층 점수 s = 계층 내 <b>최댓값</b>(평균 아님)<br/><b>출처</b> LayerType.kt:19-28 · CalculateRiskUseCase.kt:44-70,75-81 · RiskLevel.kt:16-20 — 코드 상수 실측(2026-07-28)<br/><b>주</b> 탐지율·오탐률 실측치 0건(본 과제에서 최초 확보) · Layer 1 OUI 매칭 +40은 데이터셋 미탑재로 현재 미발화"]
+
+    style CF fill:#FFE0B2,stroke:#E65100,stroke-width:3px
+    style RL fill:#E3F2FD,stroke:#1565C0,stroke-width:2px
+    style SUM fill:#F1F8E9,stroke:#33691E,stroke-width:2px
+    style CAP fill:#FAFAFA,stroke:#BDBDBD,stroke-dasharray: 4 3
