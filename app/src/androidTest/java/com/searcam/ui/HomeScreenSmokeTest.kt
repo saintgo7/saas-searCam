@@ -38,6 +38,12 @@ class HomeScreenSmokeTest {
     @Before
     fun setUp() {
         hiltRule.inject()
+
+        // 홈 화면의 레이더 펄스가 rememberInfiniteTransition 이라 **영원히 끝나지 않는다.**
+        // Compose 테스트는 기본적으로 애니메이션이 멎을 때까지 동기화를 기다리므로,
+        // 이 설정이 없으면 첫 단언에서 그대로 멈춘다(실제로 그렇게 hang 났다).
+        // 클럭을 직접 돌려 필요한 만큼만 시간을 진행시킨다.
+        composeRule.mainClock.autoAdvance = false
     }
 
     @Test
@@ -68,7 +74,8 @@ class HomeScreenSmokeTest {
     @Test
     fun Quick_Scan을_누르면_홈을_벗어난다() {
         composeRule.onNodeWithText("Quick Scan").performClick()
-        composeRule.waitForIdle()
+        // autoAdvance 를 껐으므로 화면 전환에 필요한 만큼 클럭을 직접 진행시킨다.
+        composeRule.mainClock.advanceTimeBy(1_000)
 
         // 홈에만 있는 문구가 사라졌다면 네비게이션이 일어난 것이다.
         // 스캔 결과나 권한 다이얼로그에 의존하지 않는 판정이라 기기 상태를 타지 않는다.
