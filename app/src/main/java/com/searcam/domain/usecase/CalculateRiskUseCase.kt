@@ -15,12 +15,22 @@ import kotlin.math.roundToInt
  *
  * 알고리즘:
  *   1. Wi-Fi 연결 여부에 따라 가중치를 동적 조정
- *   2. weighted = Σ(layer.weight × layer.score)
+ *   2. weighted = Σ(layer.weight × layer.score) ÷ Σ(layer.weight)  ← **실행된 레이어만**
  *   3. 양성(score > 0) 레이어 수에 따른 보정 계수 적용
  *      - 1개: × 0.7  (단일 레이어만으로 확신 불가)
  *      - 2개: × 1.2  (복수 레이어 교차 확인)
  *      - 3개: × 1.5  (전 레이어 양성 — 고위험)
  *   4. 최종 점수 = clamp(weighted × correction, 0, 100)
+ *
+ * **2단계의 나눗셈(모드별 정규화)이 핵심이다.** 가중치는 4계층을 전부 돌린
+ * Full Scan 기준으로 합이 1.0이 되게 잡혀 있다. 나누지 않으면 일부 계층만 도는
+ * 모드에서 만점을 받아도 그 계층의 가중치가 상한이 되어 버린다.
+ *
+ * 실제로 Wi-Fi 한 계층만 도는 Quick Scan은 이 나눗셈이 없을 때
+ * `100 × 0.50 × 0.7 = 35점` 이 구조적 상한이었고, 등급표상 CAUTION(41점)에
+ * **영원히 도달할 수 없었다.** 30초 스크리닝이 대표 기능인데 경고를 띄울 수 없는
+ * 상태였던 것이다. 실행된 계층의 가중치 합으로 나누면 그 계층들만으로 100점
+ * 만점을 재구성하므로, Quick Scan도 최대 70점(DANGER)까지 낼 수 있다.
  */
 class CalculateRiskUseCase @Inject constructor() {
 
@@ -48,14 +58,21 @@ class CalculateRiskUseCase @Inject constructor() {
 
         val isWifiAvailable = layerResults[LayerType.WIFI]?.status == ScanStatus.COMPLETED
 
-        val weightedScore = completedLayers.sumOf { layerResult ->
-            val weight = if (isWifiAvailable) {
-                layerResult.layerType.weight
+        fun weightOf(layerResult: LayerResult): Double =
+            if (isWifiAvailable) {
+                layerResult.layerType.weight.toDouble()
             } else {
-                layerResult.layerType.weightNoWifi
+                layerResult.layerType.weightNoWifi.toDouble()
             }
-            (weight * layerResult.score).toDouble()
-        }
+
+        // 실행된 계층의 가중치 합. Full Scan 전 계층이면 1.0, Quick Scan(Wi-Fi만)이면 0.5.
+        val weightSum = completedLayers.sumOf(::weightOf)
+
+        // 가중치가 전부 0인 조합(예: Wi-Fi 미연결인데 WIFI 계층만 완료)은 점수를 낼 수 없다.
+        if (weightSum <= 0.0) return Pair(0, 1.0f)
+
+        // 실행된 계층만으로 100점 만점을 재구성한다(모드별 정규화).
+        val weightedScore = completedLayers.sumOf { weightOf(it) * it.score } / weightSum
 
         val positiveCount = completedLayers.count { it.isPositive }
 

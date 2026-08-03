@@ -68,8 +68,7 @@ fun SearCamNavHost(
                 onNavigateToIrCamera = { navController.navigate(Screen.IrCamera.route) },
                 onNavigateToMagnetic = { navController.navigate(Screen.Magnetic.route) },
                 onNavigateToReport = { reportId ->
-                    // reportId가 String UUID이므로 Long 변환 시 hashCode 사용 (임시)
-                    navController.navigate(Screen.ReportDetail.createRoute(reportId.hashCode().toLong()))
+                    navController.navigate(Screen.ReportDetail.createRoute(reportId))
                 },
             )
         }
@@ -79,7 +78,7 @@ fun SearCamNavHost(
             QuickScanScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToResult = { reportId ->
-                    navController.navigate(Screen.ReportDetail.createRoute(reportId.hashCode().toLong())) {
+                    navController.navigate(Screen.ReportDetail.createRoute(reportId)) {
                         popUpTo(Screen.QuickScan.route) { inclusive = true }
                     }
                 },
@@ -91,7 +90,7 @@ fun SearCamNavHost(
             FullScanScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToResult = { reportId ->
-                    navController.navigate(Screen.ReportDetail.createRoute(reportId.hashCode().toLong())) {
+                    navController.navigate(Screen.ReportDetail.createRoute(reportId)) {
                         popUpTo(Screen.FullScan.route) { inclusive = true }
                     }
                 },
@@ -101,12 +100,12 @@ fun SearCamNavHost(
         // ── 스캔 결과 (ScanResult — 현재 ReportDetail로 통합 운영) ──
         composable(
             route = Screen.ScanResult.route,
-            arguments = listOf(navArgument("scanId") { type = NavType.LongType }),
+            arguments = listOf(navArgument("scanId") { type = NavType.StringType }),
         ) { backStackEntry ->
-            val scanId = backStackEntry.arguments?.getLong("scanId") ?: -1L
+            val scanId = backStackEntry.arguments?.getString("scanId").orEmpty()
             // ScanResultScreen은 ScanReport 객체가 필요하므로 ReportDetail로 위임
             ReportDetailScreen(
-                reportId = scanId.toString(),
+                reportId = scanId,
                 onNavigateBack = { navController.popBackStack() },
             )
         }
@@ -155,7 +154,7 @@ fun SearCamNavHost(
         composable(Screen.ReportList.route) {
             ReportListScreen(
                 onNavigateToDetail = { reportId ->
-                    navController.navigate(Screen.ReportDetail.createRoute(reportId.hashCode().toLong()))
+                    navController.navigate(Screen.ReportDetail.createRoute(reportId))
                 },
             )
         }
@@ -163,11 +162,11 @@ fun SearCamNavHost(
         // ── 리포트 상세 ──
         composable(
             route = Screen.ReportDetail.route,
-            arguments = listOf(navArgument("reportId") { type = NavType.LongType }),
+            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getLong("reportId") ?: -1L
+            val reportId = backStackEntry.arguments?.getString("reportId").orEmpty()
             ReportDetailScreen(
-                reportId = reportId.toString(),
+                reportId = reportId,
                 onNavigateBack = { navController.popBackStack() },
             )
         }

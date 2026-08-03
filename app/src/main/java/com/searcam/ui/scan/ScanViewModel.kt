@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.searcam.domain.model.NetworkDevice
 import com.searcam.domain.model.ScanReport
 import com.searcam.data.remote.ScanReportUploader
+import com.searcam.domain.repository.ReportRepository
 import com.searcam.domain.usecase.RunFullScanUseCase
 import com.searcam.domain.usecase.RunQuickScanUseCase
+import timber.log.Timber
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -80,6 +82,7 @@ class ScanViewModel @Inject constructor(
     private val runQuickScanUseCase: RunQuickScanUseCase,
     private val runFullScanUseCase: RunFullScanUseCase,
     private val reportUploader: ScanReportUploader,
+    private val reportRepository: ReportRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ScanUiState>(ScanUiState.Idle)
@@ -107,6 +110,7 @@ class ScanViewModel @Inject constructor(
 
             try {
                 runQuickScanUseCase.invoke().collect { report ->
+                    persist(report)
                     _uiState.value = ScanUiState.Success(report)
                     _events.emit(ScanUiEvent.NavigateToResult(report.id))
                     // 백그라운드에서 웹 연동 업로드 (실패해도 앱 동작 영향 없음)
@@ -137,6 +141,7 @@ class ScanViewModel @Inject constructor(
 
             try {
                 runFullScanUseCase.invoke(lifecycleOwner).collect { report ->
+                    persist(report)
                     _uiState.value = ScanUiState.Success(report)
                     _events.emit(ScanUiEvent.NavigateToResult(report.id))
                     launch(Dispatchers.IO) { reportUploader.upload(report) }
@@ -148,6 +153,20 @@ class ScanViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    /**
+     * 스캔 결과를 로컬 DB에 저장한다.
+     *
+     * **결과 화면으로 이동하기 전에 완료되어야 한다.** 상세 화면이 리포트 id로
+     * DB를 다시 읽기 때문에, 저장이 늦으면 방금 끝낸 스캔을 못 찾는다.
+     *
+     * 저장에 실패해도 결과 화면은 그대로 보여준다. 이미 메모리에 있는 리포트를
+     * 사용자에게 보여주는 것이 저장 실패보다 우선이며, 실패는 로그로 남긴다.
+     */
+    private suspend fun persist(report: ScanReport) {
+        reportRepository.saveReport(report)
+            .onFailure { Timber.w(it, "리포트 저장 실패 — 화면 표시는 계속한다: id=${report.id}") }
     }
 
     /**

@@ -24,7 +24,8 @@ android {
 
         buildConfigField("String", "REPORT_API_TOKEN", "\"$reportApiToken\"")
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Hilt 계측 테스트는 HiltTestApplication 을 띄우는 러너가 필요하다.
+        testInstrumentationRunner = "com.searcam.HiltTestRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -140,10 +141,18 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.coroutines.test)
+    // ScanReportJson 이 org.json 을 쓰는데 android.jar 쪽은 전부 스텁이라
+    // 단위 테스트에서는 실제 구현을 넣어 줘야 한다.
+    testImplementation(libs.json)
 
     // ── Android 계측 테스트 ──
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    // 화면들이 hiltViewModel() 을 기본 인자로 쓰므로 계측 테스트에도 Hilt 그래프가 필요하다.
+    androidTestImplementation(libs.hilt.android.testing)
+    kaptAndroidTest(libs.hilt.compiler)
 }
 
 // Hilt: kapt 오류를 더 명확하게 출력

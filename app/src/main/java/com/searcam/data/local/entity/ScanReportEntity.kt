@@ -39,6 +39,26 @@ data class ScanReportEntity(
     @ColumnInfo(name = "findings_json")
     val findingsJson: String = "[]",
 
+    /** 레이어별 결과 JSON 직렬화 값 — 키는 LayerType.name */
+    @ColumnInfo(name = "layer_results_json")
+    val layerResultsJson: String = "{}",
+
+    /** 역반사 의심 포인트 JSON 직렬화 값 */
+    @ColumnInfo(name = "retro_points_json")
+    val retroPointsJson: String = "[]",
+
+    /** IR 의심 포인트 JSON 직렬화 값 */
+    @ColumnInfo(name = "ir_points_json")
+    val irPointsJson: String = "[]",
+
+    /** 자기장 측정 기록 JSON 직렬화 값 */
+    @ColumnInfo(name = "magnetic_readings_json")
+    val magneticReadingsJson: String = "[]",
+
+    /** 교차검증 보정계수 — 양성 레이어 수에 따른 0.7/1.0/1.2/1.5 */
+    @ColumnInfo(name = "correction_factor")
+    val correctionFactor: Float = 1.0f,
+
     /** 위치 메모 */
     @ColumnInfo(name = "location_note")
     val locationNote: String = "",

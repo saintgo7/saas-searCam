@@ -49,6 +49,9 @@ object DatabaseModule {
             "searcam.db"
         )
             .openHelperFactory(factory)
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            // 등록된 마이그레이션이 없는 경로에서만 재생성으로 떨어진다.
+            // v1→v2 는 위 마이그레이션이 처리하므로 저장된 리포트가 유지된다.
             .fallbackToDestructiveMigration()
             .build()
     }

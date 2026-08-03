@@ -129,8 +129,11 @@ class RunQuickScanUseCaseTest {
 
         useCase().test {
             val report = awaitItem()
-            // layerScore = max(20, 80) = 80 → 80 * 0.5 * 0.7 = 28
-            assertEquals(28, report.riskScore)
+            // layerScore = max(20, 80) = 80
+            // Quick Scan 은 Wi-Fi 한 계층만 돌므로 가중치 합(0.5)으로 정규화된다.
+            //   (80 * 0.5) / 0.5 = 80 → 양성 1개 보정 → 80 * 0.7 = 56
+            // 정규화 이전에는 28점이라 등급이 INTEREST 에 머물렀다.
+            assertEquals(56, report.riskScore)
             awaitComplete()
         }
     }
