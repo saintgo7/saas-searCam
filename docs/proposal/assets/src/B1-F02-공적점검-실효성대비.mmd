@@ -1,0 +1,35 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    nodeSpacing: 50
+    rankSpacing: 60
+    wrappingWidth: 420
+---
+flowchart TB
+    subgraph PUB["정기 점검 방식 — 지자체 공중화장실 (2021~2023)"]
+        direction TB
+        P1["<b>점검 실시 112만여 회</b><br/>예산 40억원 이상<br/>상시형 탐지장비 1,200여 대"]
+        P2["<b>적발 0건</b>"]
+        P1 -->|"3년간 누적"| P2
+    end
+
+    subgraph POL["신고·수사 기반 — 경찰 (동 기간)"]
+        direction TB
+        R1["<b>신고 접수 후 수사</b><br/>2021년 419건<br/>2022년 518건<br/>2023년 520건"]
+        R2["<b>적발 1,457건</b>"]
+        R1 -->|"3년간 누적"| R2
+    end
+
+    CONC["<b>전문 장비를 든 정기 점검이 0건인데<br/>신고 기반은 1,457건</b><br/><br/>점검 시점에만 존재하는 탐지력으로는<br/>상시·이동하는 위협을 잡지 못한다<br/><i>→ 상시·분산·시민 참여형 스크리닝의 필요</i>"]
+
+    P2 --> CONC
+    R2 --> CONC
+
+    classDef fail fill:#f8d7da,stroke:#c0392b,stroke-width:2px,color:#000
+    classDef ok fill:#d4edda,stroke:#27ae60,stroke-width:2px,color:#000
+    classDef conc fill:#fff3cd,stroke:#d68910,stroke-width:2.5px,color:#000
+    class P2 fail
+    class R2 ok
+    class CONC conc

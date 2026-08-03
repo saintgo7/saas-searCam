@@ -1,0 +1,35 @@
+---
+config:
+  theme: neutral
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 34
+    wrappingWidth: 520
+---
+flowchart BT
+    L1["TRL 1~2 — 기초 원리 관찰·개념 정립"]
+    L3["TRL 3 — 개념 검증(분석·실험실 수준)"]
+    L4["TRL 4 — 실험실 환경 부품·시스템 검증"]
+    L5["TRL 5 — 유사 운용 환경 검증"]
+    L6["TRL 6 — 유사 운용 환경 시제품 시연"]
+    L7["TRL 7 — 실 운용 환경 시제품 시연"]
+    L8["TRL 8 — 시스템 완성·인증 취득"]
+    L9["TRL 9 — 실 운용 환경 검증 완료"]
+
+    L1 --> L3 --> L4 --> L5 --> L6 --> L7 --> L8 --> L9
+
+    S["<b>착수 시점 = TRL 3~4</b><br/>알고리즘·앱이 코드로 존재(3 통과)하나<br/><b>실환경 실측 0건 · 컨테이너 재현 빌드 0회</b><br/>이므로 5 이상을 주장할 근거가 없음"]
+    Y1["<b>1차년도 목표 = TRL 6</b><br/>검체 12종·환경 3구간·단말 5기종<br/>600회 측정으로 유사 운용 환경 시연"]
+    Y2["<b>2차년도 목표 = TRL 7~8</b><br/>다지점 실증 + 공인시험 성적서"]
+
+    S -.-> L4
+    Y1 -.-> L6
+    Y2 -.-> L8
+
+    classDef cur fill:#fff3cd,stroke:#d68910,stroke-width:2px,color:#000
+    classDef tgt fill:#d4edda,stroke:#27ae60,stroke-width:2px,color:#000
+    classDef lv fill:#f4f6f7,stroke:#95a5a6,color:#000
+    class L1,L3,L4,L5,L6,L7,L8,L9 lv
+    class S cur
+    class Y1,Y2 tgt
